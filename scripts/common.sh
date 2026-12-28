@@ -9,7 +9,7 @@ RESEARCHER_PASSWORD="${RESEARCHER_PASSWORD:-hpc-demo-2026}"
 echo "==> [common] host names"
 # Vagrant maps the node's own name to 127.0.x.1; SLURM needs the cluster IP instead.
 sed -i -E '/^127\.0\.[12]\.1[[:space:]]/d' /etc/hosts
-grep -q '^192.168.56.10 head-node' /etc/hosts || echo '192.168.56.10 head-node' >> /etc/hosts
+grep -q '^192.168.56.10 ctl' /etc/hosts || echo '192.168.56.10 ctl' >> /etc/hosts
 grep -q '^192.168.56.11 cn1'       /etc/hosts || echo '192.168.56.11 cn1'       >> /etc/hosts
 
 echo "==> [common] time zone and NTP (MUNGE needs matching clocks)"
@@ -34,12 +34,13 @@ make_user  munge -u 966 -g munge -m -d /var/lib/munge -s /sbin/nologin -c "MUNGE
 make_group slurm 967
 make_user  slurm -u 967 -g slurm -m -d /var/lib/slurm -s /bin/bash -c "SLURM workload manager"
 make_group research 2000
-make_user  researcher1 -u 2001 -g research -M -d /shared/home/researcher1 -s /bin/bash
-make_user  researcher2 -u 2002 -g research -M -d /shared/home/researcher2 -s /bin/bash
+make_user  researcher1 -u 2001 -g research -m -s /bin/bash
+make_user  researcher2 -u 2002 -g research -m -s /bin/bash
+usermod -aG research vagrant
 echo "researcher1:${RESEARCHER_PASSWORD}" | chpasswd
 echo "researcher2:${RESEARCHER_PASSWORD}" | chpasswd
 
-echo "==> [common] SSH password login (lets researchers log in from MobaXterm)"
+echo "==> [common] SSH password login (lets researchers log in from any SSH client)"
 # Files in sshd_config.d are read in order and the first value wins, so this one goes first.
 echo 'PasswordAuthentication yes' > /etc/ssh/sshd_config.d/01-hpc-password.conf
 systemctl restart ssh

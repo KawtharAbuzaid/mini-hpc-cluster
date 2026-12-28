@@ -1,4 +1,2 @@
-* text=auto
-*.sh text eol=lf
-*.py text eol=lf
-Vagrantfile text eol=lf
+# Everything here is read by Linux VMs, so keep LF endings even on Windows.
+* text=auto eol=lf

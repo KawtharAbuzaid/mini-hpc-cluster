@@ -2,3 +2,5 @@
 .secrets/
 .cache/
 *.log
+*.sif
+__pycache__/
